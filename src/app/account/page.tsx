@@ -31,6 +31,7 @@ export default function AccountOverviewPage() {
   const [address, setAddress] = useState("");
   const [city, setCity] = useState("");
   const [district, setDistrict] = useState("Dhaka");
+  const [avatar, setAvatar] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [recentOrder, setRecentOrder] = useState<any | null>(null);
 
@@ -40,6 +41,7 @@ export default function AccountOverviewPage() {
     } else if (user) {
       setName(user.name || "");
       setPhone(user.phone || "");
+      setAvatar((user as any).avatar || "");
       if (user.addresses && user.addresses.length > 0) {
         setAddress(user.addresses[0]?.address || "");
         setCity(user.addresses[0]?.city || "");
@@ -59,17 +61,45 @@ export default function AccountOverviewPage() {
     } catch { }
   };
 
+  const handleAvatarUpload = (file: File | undefined) => {
+    if (!file || !file.type.startsWith("image/")) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new window.Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const size = 256;
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = (img.height - minSide) / 2;
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+        setAvatar(canvas.toDataURL("image/jpeg", 0.82));
+      };
+      img.src = ev.target?.result as string;
+    };
+    reader.readAsDataURL(file);
+  };
+
   const handleUpdateProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSaving(true);
     try {
+      const token = typeof window !== "undefined" ? localStorage.getItem("upontik_token") : null;
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+
       const res = await fetch("/api/account/profile", {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers,
         credentials: "include",
         body: JSON.stringify({
           name,
           phone,
+          avatar,
           addresses: [
             {
               address,
@@ -204,6 +234,34 @@ export default function AccountOverviewPage() {
             </p>
 
             <form onSubmit={handleUpdateProfile} className="space-y-4">
+              {/* Circular Profile Photo Upload */}
+              <div className="flex items-center gap-4 pb-4 border-b border-[#E8DFC8]/60 dark:border-[#2C2620]">
+                <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-[#D49542] bg-[#FAF7F2] dark:bg-[#1E1A16] flex items-center justify-center shrink-0">
+                  {avatar ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={avatar} alt={name} className="w-full h-full object-cover" />
+                  ) : (
+                    <span className="font-serif text-xl font-bold text-[#D49542]">
+                      {name ? name.charAt(0).toUpperCase() : "U"}
+                    </span>
+                  )}
+                </div>
+                <div>
+                  <label className="inline-block px-3.5 py-1.5 bg-[#D49542]/15 hover:bg-[#D49542]/25 text-[#B87932] dark:text-[#D49542] border border-[#D49542]/40 rounded text-xs font-bold cursor-pointer transition-colors">
+                    <span>প্রোফাইল ছবি আপলোড করুন</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => handleAvatarUpload(e.target.files?.[0])}
+                      className="hidden"
+                    />
+                  </label>
+                  <p className="text-[11px] text-[#80644B] dark:text-[#A39789] mt-1">
+                    আপনার আপলোড করা ছবিটি উপরের নেভবারে গোল আইকনে দেখাবে। (সেভ করতে নিচে Save বাটনে ক্লিক করুন)
+                  </p>
+                </div>
+              </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="text-xs font-semibold text-[#80644B] dark:text-[#D49542] uppercase tracking-wider block mb-1">

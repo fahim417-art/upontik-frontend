@@ -17,6 +17,9 @@ import {
   ArrowRight,
   Sun,
   Moon,
+  LayoutDashboard,
+  LogOut,
+  Package,
 } from "lucide-react";
 import { SearchModal } from "./SearchModal";
 import { CartDrawer } from "../cart/CartDrawer";
@@ -80,6 +83,7 @@ export function Navbar() {
     setIsCartDrawerOpen,
     setIsSearchOpen,
     user,
+    logout,
     theme,
     toggleTheme,
   } = useStore();
@@ -88,6 +92,7 @@ export function Navbar() {
   const [isShopMenuOpen, setIsShopMenuOpen] = useState(false);
   const [isCollectionsOpen, setIsCollectionsOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -101,14 +106,15 @@ export function Navbar() {
     setIsShopMenuOpen(false);
     setIsCollectionsOpen(false);
     setIsMobileMenuOpen(false);
+    setIsUserMenuOpen(false);
   }, [pathname]);
 
   return (
     <>
       <header
         className={`sticky top-0 z-40 transition-all duration-300 ${isScrolled
-          ? "bg-[#211D1A]/95 backdrop-blur-md text-[#F3EBDD] shadow-luxury border-b border-sand/20 py-3.5"
-          : "bg-[#211D1A] text-[#F3EBDD] border-b border-sand/15 py-4 sm:py-5"
+          ? "bg-gradient-to-r from-[#2D180E]/95 via-[#442312]/95 to-[#2D180E]/95 backdrop-blur-xl text-[#FFF5EC] shadow-luxury border-b border-[#E87A30]/40 py-3.5"
+          : "bg-gradient-to-r from-[#28150C] via-[#3E1F10] to-[#28150C] text-[#FFF5EC] border-b border-[#E87A30]/30 py-4 sm:py-5"
           }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -276,22 +282,16 @@ export function Navbar() {
                 </AnimatePresence>
               </div>
 
-              {/* Blog */}
-              <Link
-                href="/story"
-                className={`transition-colors relative py-1 hover:text-mustard ${pathname === "/blog" ? "text-[#F3EBDD] font-semibold" : "text-[#F3EBDD]/80"
-                  }`}
-              >
-                Blog
-              </Link>
-
               {/* Contact */}
               <Link
                 href="/contact"
-                className={`transition-colors relative py-1 hover:text-mustard ${pathname === "/contact" ? "text-[#F3EBDD] font-semibold" : "text-[#F3EBDD]/80"
+                className={`transition-colors relative py-1 hover:text-[#FF944D] ${pathname === "/contact" ? "text-[#FFF5EC] font-semibold" : "text-[#FFF5EC]/80"
                   }`}
               >
                 Contact
+                {pathname === "/contact" && (
+                  <span className="absolute bottom-0 left-0 w-full h-[1.5px] bg-[#E87A30] rounded-full" />
+                )}
               </Link>
             </nav>
 
@@ -348,14 +348,89 @@ export function Navbar() {
                 )}
               </button>
 
-              {/* Customer Account / Sign In Icon (hidden on small mobile to prevent header squish) */}
-              <Link
-                href={user ? (user.role === "admin" ? "/admin" : "/account") : "/auth/login"}
-                className="hidden sm:inline-flex text-[#F3EBDD]/90 hover:text-mustard p-1.5 focus:outline-none transition-colors"
-                aria-label={user ? `Signed in as ${user.name}` : "Sign in to account"}
-              >
-                <UserIcon className="w-5 h-5" />
-              </Link>
+              {/* Circular Profile Avatar + Dropdown Menu (Dashboard / Logout) */}
+              {user ? (
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setIsUserMenuOpen((prev) => !prev)}
+                    className="w-8 h-8 sm:w-9 sm:h-9 rounded-full overflow-hidden border-2 border-[#E87A30] bg-[#3E1F10] flex items-center justify-center shadow-sm hover:scale-105 transition-transform focus:outline-none"
+                    aria-label={`Account menu for ${user.name}`}
+                  >
+                    {(user as any).avatar ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={(user as any).avatar}
+                        alt={user.name}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <span className="font-serif text-xs sm:text-sm font-bold text-[#FF944D]">
+                        {user.name ? user.name.charAt(0).toUpperCase() : "U"}
+                      </span>
+                    )}
+                  </button>
+
+                  <AnimatePresence>
+                    {isUserMenuOpen && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 8, scale: 0.96 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 6, scale: 0.96 }}
+                        transition={{ duration: 0.16 }}
+                        className="absolute right-0 top-full mt-2.5 w-56 bg-[#21150F]/95 backdrop-blur-xl border border-[#E87A30]/40 rounded-lg shadow-2xl p-2 z-50 text-xs text-[#FFF5EC]"
+                      >
+                        <div className="px-3 py-2 border-b border-white/10 mb-1">
+                          <p className="font-serif font-bold text-sm text-[#FF944D] truncate">
+                            {user.name}
+                          </p>
+                          <p className="text-[10px] text-[#FFF5EC]/60 truncate">{user.email}</p>
+                        </div>
+
+                        <Link
+                          href={user.role === "admin" ? "/admin" : "/account"}
+                          onClick={() => setIsUserMenuOpen(false)}
+                          className="flex items-center gap-2.5 px-3 py-2 rounded-md hover:bg-[#E87A30]/20 text-[#FFF5EC] transition-colors"
+                        >
+                          <LayoutDashboard className="w-4 h-4 text-[#FF944D]" />
+                          <span>Dashboard</span>
+                        </Link>
+
+                        {user.role !== "admin" && (
+                          <Link
+                            href="/account/orders"
+                            onClick={() => setIsUserMenuOpen(false)}
+                            className="flex items-center gap-2.5 px-3 py-2 rounded-md hover:bg-[#E87A30]/20 text-[#FFF5EC] transition-colors"
+                          >
+                            <Package className="w-4 h-4 text-[#FF944D]" />
+                            <span>My Orders</span>
+                          </Link>
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIsUserMenuOpen(false);
+                            logout();
+                          }}
+                          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-md hover:bg-red-500/20 text-red-300 transition-colors mt-1 border-t border-white/10 pt-2"
+                        >
+                          <LogOut className="w-4 h-4" />
+                          <span>Logout</span>
+                        </button>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              ) : (
+                <Link
+                  href="/auth/login"
+                  className="hidden sm:inline-flex w-8 h-8 rounded-full border border-[#E87A30]/50 text-[#FFF5EC]/90 hover:text-[#FF944D] hover:border-[#FF944D] items-center justify-center transition-colors"
+                  aria-label="Sign in to account"
+                >
+                  <UserIcon className="w-4 h-4" />
+                </Link>
+              )}
 
               {/* Mobile Menu Hamburger */}
               <button

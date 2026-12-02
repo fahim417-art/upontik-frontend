@@ -161,10 +161,9 @@ export function HeroSection({ slides, cms }: HeroSectionProps) {
                 />
               </div>
 
-              {/* Directional Luxury Atmospheric Vignette Overlays */}
-              <div className="hidden sm:block absolute inset-0 bg-gradient-to-r from-[#120F0D]/90 via-[#120F0D]/55 to-transparent sm:w-[62%] dark:from-[#080706]/95 dark:via-[#080706]/70" />
-              <div className="block sm:hidden absolute inset-0 bg-gradient-to-b from-[#120F0D]/90 via-[#120F0D]/40 to-[#120F0D]/95 dark:from-[#080706]/95 dark:to-[#080706]/95" />
-              <div className="absolute inset-0 bg-black/25 dark:bg-black/40" />
+              {/* Light Directional Vignette (Keeps background photo crisp & clear) */}
+              <div className="hidden sm:block absolute inset-0 bg-gradient-to-r from-[#120F0D]/40 via-[#120F0D]/15 to-transparent sm:w-[50%] dark:from-[#080706]/55 dark:via-[#080706]/25" />
+              <div className="block sm:hidden absolute inset-0 bg-gradient-to-b from-[#120F0D]/45 via-transparent to-[#120F0D]/60" />
             </div>
           );
         })}
@@ -179,8 +178,8 @@ export function HeroSection({ slides, cms }: HeroSectionProps) {
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-12 pb-24 sm:py-20 lg:py-24">
         <div className="max-w-xl text-left relative">
           
-          {/* Subtle Ambient Card Frame */}
-          <div className="relative bg-[#1A1613]/70 dark:bg-[#120F0C]/85 backdrop-blur-md p-5 sm:p-10 rounded-sm border border-[#D49542]/25 shadow-2xl">
+          {/* Airy Frosted Glass Card Frame */}
+          <div className="relative bg-[#1A1613]/30 dark:bg-[#120F0C]/45 backdrop-blur-md p-5 sm:p-10 rounded-lg border border-white/25 shadow-2xl">
             {/* Corner Floral Motifs */}
             <FloralCorner position="top-right" className="text-[#D49542]/60 w-8 h-8 sm:w-10 sm:h-10 -top-2 -right-2" />
             <FloralCorner position="bottom-left" className="text-[#D49542]/60 w-8 h-8 sm:w-10 sm:h-10 -bottom-2 -left-2" />

@@ -21,7 +21,11 @@ export default function AdminCouponsPage() {
   const [expiryDate, setExpiryDate] = useState(
     new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split("T")[0]
   );
-  const [appliesTo, setAppliesTo] = useState<"all" | "selective">("all");
+  const [appliesTo, setAppliesTo] = useState<"all" | "categories" | "selective">("all");
+  const [categories, setCategories] = useState<any[]>([]);
+  const [products, setProducts] = useState<any[]>([]);
+  const [selectedCategorySlugs, setSelectedCategorySlugs] = useState<string[]>([]);
+  const [selectedProductSlugs, setSelectedProductSlugs] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [togglingId, setTogglingId] = useState<string | null>(null);
@@ -35,7 +39,20 @@ export default function AdminCouponsPage() {
 
   useEffect(() => {
     fetchCoupons();
+    fetchCategoriesAndProducts();
   }, []);
+
+  const fetchCategoriesAndProducts = async () => {
+    try {
+      const [catRes, prodRes] = await Promise.all([
+        fetch("/api/admin/categories", { headers: getAuthHeaders(), credentials: "include" }),
+        fetch("/api/admin/products", { headers: getAuthHeaders(), credentials: "include" }),
+      ]);
+      const [catData, prodData] = await Promise.all([catRes.json(), prodRes.json()]);
+      if (catData.success) setCategories(catData.data || []);
+      if (prodData.success) setProducts(prodData.data || []);
+    } catch {}
+  };
 
   const fetchCoupons = async () => {
     try {
@@ -78,6 +95,8 @@ export default function AdminCouponsPage() {
         startDate: new Date(startDate).toISOString(),
         expiryDate: new Date(`${expiryDate}T23:59:59.999Z`).toISOString(),
         appliesTo,
+        categorySlugs: appliesTo === "categories" ? selectedCategorySlugs : [],
+        productSlugs: appliesTo === "selective" ? selectedProductSlugs : [],
         isActive: true,
       };
 
@@ -97,6 +116,9 @@ export default function AdminCouponsPage() {
         setIsModalOpen(false);
         setCode("");
         setDiscountValue("10");
+        setSelectedCategorySlugs([]);
+        setSelectedProductSlugs([]);
+        setAppliesTo("all");
         fetchCoupons();
       } else {
         showToast(data.error || "Failed to create coupon", "error");
@@ -242,7 +264,11 @@ export default function AdminCouponsPage() {
                       </td>
                       <td className="py-3.5 px-4 text-[#80644B] dark:text-[#A39789]">
                         <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 bg-[#FAF7F2] dark:bg-[#1E1A16] border border-[#E8DFC8] dark:border-[#2C2620] rounded">
-                          {c.appliesTo === "selective" ? "Selective Pieces" : "Storewide (All)"}
+                          {c.appliesTo === "categories"
+                            ? `Categories (${c.categorySlugs?.length || 0})`
+                            : c.appliesTo === "selective"
+                            ? `Selective (${c.productSlugs?.length || 0})`
+                            : "Storewide (All)"}
                         </span>
                       </td>
                       <td className="py-3.5 px-4 text-[11px] font-mono text-[#80644B] dark:text-[#A39789]">
@@ -420,9 +446,80 @@ export default function AdminCouponsPage() {
                     className="w-full p-2.5 bg-[#FAF7F2] dark:bg-[#1E1A16] border border-[#E8DFC8] dark:border-[#2C2620] rounded text-[#211D1A] dark:text-[#FAF6F0] focus:border-[#D49542] focus:outline-none"
                   >
                     <option value="all">All Products (সমস্ত পণ্যের উপর প্রযোজ্য)</option>
-                    <option value="selective">Selective Products (নির্দিষ্ট পণ্যের উপর প্রযোজ্য)</option>
+                    <option value="categories">Specific Categories (নির্দিষ্ট ক্যাটাগরি সিলেক্ট করুন)</option>
+                    <option value="selective">Selective Products (নির্দিষ্ট প্রোডাক্ট সিলেক্ট করুন)</option>
                   </select>
                 </div>
+
+                {appliesTo === "categories" && (
+                  <div className="p-3 bg-[#FAF7F2] dark:bg-[#1E1A16] border border-[#E8DFC8] dark:border-[#2C2620] rounded space-y-2">
+                    <span className="block text-[11px] font-bold text-[#80644B] dark:text-[#D49542]">
+                      ক্যাটাগরি সিলেক্ট করুন ({selectedCategorySlugs.length} selected):
+                    </span>
+                    <div className="flex flex-wrap gap-2">
+                      {categories.map((cat) => {
+                        const checked = selectedCategorySlugs.includes(cat.slug);
+                        return (
+                          <label
+                            key={cat._id || cat.slug}
+                            className={`px-2.5 py-1.5 rounded border text-xs cursor-pointer flex items-center gap-1.5 transition-colors ${
+                              checked
+                                ? "bg-[#D49542]/20 border-[#D49542] text-[#211D1A] dark:text-[#FAF6F0] font-bold"
+                                : "bg-ivory dark:bg-[#171411] border-[#E8DFC8] dark:border-[#2C2620] text-[#80644B]"
+                            }`}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={(e) => {
+                                if (e.target.checked) {
+                                  setSelectedCategorySlugs((prev) => [...prev, cat.slug]);
+                                } else {
+                                  setSelectedCategorySlugs((prev) => prev.filter((s) => s !== cat.slug));
+                                }
+                              }}
+                              className="accent-[#D49542]"
+                            />
+                            <span>{cat.name}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {appliesTo === "selective" && (
+                  <div className="p-3 bg-[#FAF7F2] dark:bg-[#1E1A16] border border-[#E8DFC8] dark:border-[#2C2620] rounded space-y-2">
+                    <span className="block text-[11px] font-bold text-[#80644B] dark:text-[#D49542]">
+                      প্রোডাক্ট সিলেক্ট করুন ({selectedProductSlugs.length} selected):
+                    </span>
+                    <div className="max-h-36 overflow-y-auto space-y-1.5 pr-1">
+                      {products.map((prod) => {
+                        const checked = selectedProductSlugs.includes(prod.slug);
+                        return (
+                          <label
+                            key={prod._id || prod.slug}
+                            className="flex items-center gap-2 text-xs cursor-pointer py-1 px-2 rounded hover:bg-[#EAE0D0]/30 dark:hover:bg-[#26201B]"
+                          >
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={(e) => {
+                                if (e.target.checked) {
+                                  setSelectedProductSlugs((prev) => [...prev, prod.slug]);
+                                } else {
+                                  setSelectedProductSlugs((prev) => prev.filter((s) => s !== prod.slug));
+                                }
+                              }}
+                              className="accent-[#D49542]"
+                            />
+                            <span className="truncate">{prod.name}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>

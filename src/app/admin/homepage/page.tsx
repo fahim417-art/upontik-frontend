@@ -93,6 +93,45 @@ export default function AdminHomepageCMSPage() {
   const [finalCtaBtnText, setFinalCtaBtnText] = useState("");
   const [finalCtaImage, setFinalCtaImage] = useState("");
 
+  // 12. Newsletter & Section Visibility
+  const [newsletterTitle, setNewsletterTitle] = useState("Letters From UPONTIK.");
+  const [newsletterSubtitle, setNewsletterSubtitle] = useState(
+    "Be the first to discover new collections, updates, and special announcements."
+  );
+  const [sectionVisibility, setSectionVisibility] = useState({
+    showHero: true,
+    showBenefits: true,
+    showCategories: true,
+    showFeatured: true,
+    showSignature: true,
+    showBrandStory: true,
+    showNewArrivals: true,
+    showTestimonials: true,
+    showNewsletter: true,
+  });
+
+  // 13. Dedicated Our Story Page CMS
+  const [storyPageData, setStoryPageData] = useState({
+    heroBadge: "The UPONTIK Genesis • ফুল ও কারুকাজের গল্প",
+    heroTitle: "Tradition, Woven Into Modern Living.",
+    heroSubtitle:
+      "UPONTIK exists to honor generational craftsmanship while designing architectural bags that belong effortlessly in modern city rhythms.",
+    section1Tag: "Materiality & Form",
+    section1Title: "The Architecture of the Dhol Bag",
+    section1Content:
+      "Our signature silhouette draws inspiration from traditional South Asian folk percussion—the dhol. Each handle is individually turned from solid reclaimed mahogany and teak, hand-polished with beeswax.",
+    section1Image:
+      "https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&q=85&w=1000",
+    section2Tag: "Generational Threads",
+    section2Title: "Textiles with Tactile Depth",
+    section2Content:
+      "UPONTIK celebrates the deliberate texture of loomed cotton, heavy canvas, and intricate brocade panels—lined with durable cotton twill so every bag endures as an heirloom piece.",
+    section2Image:
+      "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&q=85&w=1000",
+    quoteText:
+      "Every thread carries the warmth of Gazipur looms and the vibrant colours of Bengal.",
+  });
+
   const getAuthHeaders = () => {
     const token = typeof window !== "undefined" ? localStorage.getItem("upontik_token") : null;
     const headers: Record<string, string> = {};
@@ -191,6 +230,28 @@ export default function AdminHomepageCMSPage() {
         setFinalCtaDesc(d.finalCta?.description || "");
         setFinalCtaBtnText(d.finalCta?.ctaText || "Explore the Collection");
         setFinalCtaImage(d.finalCta?.image || "");
+
+        // Newsletter & Section Visibility
+        setNewsletterTitle(d.newsletter?.title || "Letters From UPONTIK.");
+        setNewsletterSubtitle(
+          d.newsletter?.subtitle ||
+            "Be the first to discover new collections, updates, and special announcements."
+        );
+        setSectionVisibility({
+          showHero: d.sectionVisibility?.showHero !== false,
+          showBenefits: d.sectionVisibility?.showBenefits !== false,
+          showCategories: d.sectionVisibility?.showCategories !== false,
+          showFeatured: d.sectionVisibility?.showFeatured !== false,
+          showSignature: d.sectionVisibility?.showSignature !== false,
+          showBrandStory: d.sectionVisibility?.showBrandStory !== false,
+          showNewArrivals: d.sectionVisibility?.showNewArrivals !== false,
+          showTestimonials: d.sectionVisibility?.showTestimonials !== false,
+          showNewsletter: d.sectionVisibility?.showNewsletter !== false,
+        });
+
+        if (d.storyPage) {
+          setStoryPageData((prev) => ({ ...prev, ...d.storyPage }));
+        }
       }
     } catch {
       showToast("Failed to fetch CMS settings", "error");
@@ -259,6 +320,12 @@ export default function AdminHomepageCMSPage() {
           image: finalCtaImage,
           isActive: true,
         },
+        newsletter: {
+          title: newsletterTitle,
+          subtitle: newsletterSubtitle,
+        },
+        sectionVisibility,
+        storyPage: storyPageData,
       };
 
       const res = await fetch("/api/admin/homepage", {
@@ -396,42 +463,91 @@ export default function AdminHomepageCMSPage() {
         </div>
       </div>
 
+      {/* Easy Section Visibility Control (Show / Hide Any Homepage Section) */}
+      <div className="bg-white/65 dark:bg-[#171411]/75 backdrop-blur-md border border-[#E8DFC8] dark:border-[#2C2620] rounded-lg p-5 shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 mb-3 border-b border-[#E8DFC8]/60 dark:border-[#2C2620]">
+          <div>
+            <h2 className="font-serif text-lg text-[#211D1A] dark:text-[#FAF6F0]">
+              Homepage Section Controls (হোম পেজের কোন কোন অংশ দেখাবে)
+            </h2>
+            <p className="text-[11px] text-[#80644B] dark:text-[#A39789]">
+              যেকোনো সেকশন অন/অফ করে সেভ করলেই সাথে সাথে হোম পেজে আপডেট হয়ে যাবে।
+            </p>
+          </div>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 text-xs">
+          {[
+            { key: "showHero", label: "01. Hero Slider" },
+            { key: "showBenefits", label: "02. Brand Benefits" },
+            { key: "showCategories", label: "03. Collections Grid" },
+            { key: "showFeatured", label: "04. Featured Products" },
+            { key: "showSignature", label: "05. Signature Spotlight" },
+            { key: "showBrandStory", label: "06. Brand Story" },
+            { key: "showNewArrivals", label: "07. New Arrivals" },
+            { key: "showTestimonials", label: "08. Customer Reviews" },
+            { key: "showNewsletter", label: "09. Newsletter" },
+          ].map((sec) => {
+            const isChecked = (sectionVisibility as any)[sec.key] !== false;
+            return (
+              <label
+                key={sec.key}
+                className={`flex items-center gap-2 px-3 py-2 rounded border cursor-pointer transition-colors ${
+                  isChecked
+                    ? "bg-[#D49542]/15 border-[#D49542]/50 text-[#211D1A] dark:text-[#FAF6F0] font-semibold"
+                    : "bg-ivory dark:bg-[#1E1A16] border-[#E8DFC8] dark:border-[#2C2620] text-[#80644B] dark:text-[#A39789]"
+                }`}
+              >
+                <input
+                  type="checkbox"
+                  checked={isChecked}
+                  onChange={(e) =>
+                    setSectionVisibility((prev) => ({ ...prev, [sec.key]: e.target.checked }))
+                  }
+                  className="accent-[#D49542]"
+                />
+                <span className="truncate">{sec.label}</span>
+              </label>
+            );
+          })}
+        </div>
+      </div>
+
       {/* Navigation Tabs */}
       <div className="flex border-b border-sand gap-2 overflow-x-auto text-xs uppercase tracking-editorial font-bold">
         <button
           onClick={() => setActiveTab("hero")}
-          className={`pb-3 px-4 border-b-2 transition-colors whitespace-nowrap ${activeTab === "hero" ? "border-mustard text-charcoal" : "border-transparent text-charcoal-muted hover:text-charcoal"
+          className={`pb-3 px-4 border-b-2 transition-colors whitespace-nowrap ${activeTab === "hero" ? "border-mustard text-charcoal dark:text-[#FAF6F0]" : "border-transparent text-charcoal-muted hover:text-charcoal"
             }`}
         >
-          01. Announcement & Hero Slider
+          1. Top Bar & Hero Slider
         </button>
         <button
           onClick={() => setActiveTab("benefits_journey")}
-          className={`pb-3 px-4 border-b-2 transition-colors whitespace-nowrap ${activeTab === "benefits_journey" ? "border-mustard text-charcoal" : "border-transparent text-charcoal-muted hover:text-charcoal"
+          className={`pb-3 px-4 border-b-2 transition-colors whitespace-nowrap ${activeTab === "benefits_journey" ? "border-mustard text-charcoal dark:text-[#FAF6F0]" : "border-transparent text-charcoal-muted hover:text-charcoal"
             }`}
         >
-          02. Benefits & Journey Timeline
+          2. Benefits & Journey
         </button>
         <button
           onClick={() => setActiveTab("story_videos")}
-          className={`pb-3 px-4 border-b-2 transition-colors whitespace-nowrap ${activeTab === "story_videos" ? "border-mustard text-charcoal" : "border-transparent text-charcoal-muted hover:text-charcoal"
+          className={`pb-3 px-4 border-b-2 transition-colors whitespace-nowrap ${activeTab === "story_videos" ? "border-mustard text-charcoal dark:text-[#FAF6F0]" : "border-transparent text-charcoal-muted hover:text-charcoal"
             }`}
         >
-          03. Brand Story & Studio Videos
+          3. Brand Story & Videos
         </button>
         <button
           onClick={() => setActiveTab("collections_gifts")}
-          className={`pb-3 px-4 border-b-2 transition-colors whitespace-nowrap ${activeTab === "collections_gifts" ? "border-mustard text-charcoal" : "border-transparent text-charcoal-muted hover:text-charcoal"
+          className={`pb-3 px-4 border-b-2 transition-colors whitespace-nowrap ${activeTab === "collections_gifts" ? "border-mustard text-charcoal dark:text-[#FAF6F0]" : "border-transparent text-charcoal-muted hover:text-charcoal"
             }`}
         >
-          04. Signature & Gift Parcels
+          4. Signature & Gifting
         </button>
         <button
           onClick={() => setActiveTab("care_social")}
-          className={`pb-3 px-4 border-b-2 transition-colors whitespace-nowrap ${activeTab === "care_social" ? "border-mustard text-charcoal" : "border-transparent text-charcoal-muted hover:text-charcoal"
+          className={`pb-3 px-4 border-b-2 transition-colors whitespace-nowrap ${activeTab === "care_social" ? "border-mustard text-charcoal dark:text-[#FAF6F0]" : "border-transparent text-charcoal-muted hover:text-charcoal"
             }`}
         >
-          05. Care Guides & WhatsApp
+          5. Newsletter, Care & WhatsApp
         </button>
       </div>
 
@@ -852,6 +968,125 @@ export default function AdminHomepageCMSPage() {
               </div>
             </div>
 
+            {/* Dedicated Our Story Page (/story) CMS */}
+            <div className="bg-ivory border border-sand rounded-sm p-6 space-y-4 shadow-sm">
+              <h3 className="font-serif text-xl text-charcoal font-medium pb-2 border-b border-sand">
+                Our Story Page (/story) — ফুল ও কারুকাজের পেজ কন্ট্রোল
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-medium text-charcoal mb-1">Hero Badge</label>
+                  <input
+                    type="text"
+                    value={storyPageData.heroBadge}
+                    onChange={(e) => setStoryPageData((p) => ({ ...p, heroBadge: e.target.value }))}
+                    className="w-full p-2.5 bg-ivory-light border border-sand rounded text-xs text-charcoal"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-charcoal mb-1">Hero Title</label>
+                  <input
+                    type="text"
+                    value={storyPageData.heroTitle}
+                    onChange={(e) => setStoryPageData((p) => ({ ...p, heroTitle: e.target.value }))}
+                    className="w-full p-2.5 bg-ivory-light border border-sand rounded text-xs text-charcoal"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-medium text-charcoal mb-1">Hero Subtitle</label>
+                  <textarea
+                    rows={2}
+                    value={storyPageData.heroSubtitle}
+                    onChange={(e) => setStoryPageData((p) => ({ ...p, heroSubtitle: e.target.value }))}
+                    className="w-full p-2.5 bg-ivory-light border border-sand rounded text-xs text-charcoal"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-medium text-charcoal mb-1">Floral Quote Banner</label>
+                  <input
+                    type="text"
+                    value={storyPageData.quoteText}
+                    onChange={(e) => setStoryPageData((p) => ({ ...p, quoteText: e.target.value }))}
+                    className="w-full p-2.5 bg-ivory-light border border-sand rounded text-xs text-charcoal"
+                  />
+                </div>
+
+                {/* Story Section 1 */}
+                <div>
+                  <label className="block text-xs font-medium text-charcoal mb-1">Section 1 Tag</label>
+                  <input
+                    type="text"
+                    value={storyPageData.section1Tag}
+                    onChange={(e) => setStoryPageData((p) => ({ ...p, section1Tag: e.target.value }))}
+                    className="w-full p-2.5 bg-ivory-light border border-sand rounded text-xs text-charcoal"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-charcoal mb-1">Section 1 Title</label>
+                  <input
+                    type="text"
+                    value={storyPageData.section1Title}
+                    onChange={(e) => setStoryPageData((p) => ({ ...p, section1Title: e.target.value }))}
+                    className="w-full p-2.5 bg-ivory-light border border-sand rounded text-xs text-charcoal"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-medium text-charcoal mb-1">Section 1 Content</label>
+                  <textarea
+                    rows={3}
+                    value={storyPageData.section1Content}
+                    onChange={(e) => setStoryPageData((p) => ({ ...p, section1Content: e.target.value }))}
+                    className="w-full p-2.5 bg-ivory-light border border-sand rounded text-xs text-charcoal"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <CmsImageUploader
+                    label="Section 1 Image"
+                    value={storyPageData.section1Image}
+                    onChange={(val) => setStoryPageData((p) => ({ ...p, section1Image: val }))}
+                    aspectClass="h-32"
+                  />
+                </div>
+
+                {/* Story Section 2 */}
+                <div>
+                  <label className="block text-xs font-medium text-charcoal mb-1">Section 2 Tag</label>
+                  <input
+                    type="text"
+                    value={storyPageData.section2Tag}
+                    onChange={(e) => setStoryPageData((p) => ({ ...p, section2Tag: e.target.value }))}
+                    className="w-full p-2.5 bg-ivory-light border border-sand rounded text-xs text-charcoal"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-charcoal mb-1">Section 2 Title</label>
+                  <input
+                    type="text"
+                    value={storyPageData.section2Title}
+                    onChange={(e) => setStoryPageData((p) => ({ ...p, section2Title: e.target.value }))}
+                    className="w-full p-2.5 bg-ivory-light border border-sand rounded text-xs text-charcoal"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-medium text-charcoal mb-1">Section 2 Content</label>
+                  <textarea
+                    rows={3}
+                    value={storyPageData.section2Content}
+                    onChange={(e) => setStoryPageData((p) => ({ ...p, section2Content: e.target.value }))}
+                    className="w-full p-2.5 bg-ivory-light border border-sand rounded text-xs text-charcoal"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <CmsImageUploader
+                    label="Section 2 Image"
+                    value={storyPageData.section2Image}
+                    onChange={(val) => setStoryPageData((p) => ({ ...p, section2Image: val }))}
+                    aspectClass="h-32"
+                  />
+                </div>
+              </div>
+            </div>
+
             {/* Videos Showcase */}
             <div className="bg-ivory border border-sand rounded-sm p-6 space-y-4 shadow-sm">
               <h3 className="font-serif text-xl text-charcoal font-medium pb-2 border-b border-sand">
@@ -1003,14 +1238,49 @@ export default function AdminHomepageCMSPage() {
                     className="w-full p-2.5 bg-ivory-light border border-sand rounded text-xs text-charcoal"
                   />
                 </div>
+                <div className="sm:col-span-2">
+                  <CmsImageUploader
+                    label="Gift Presentation Image"
+                    value={giftImage}
+                    onChange={setGiftImage}
+                    aspectClass="h-32"
+                  />
+                </div>
               </div>
             </div>
           </div>
         )}
 
-        {/* TAB 5: Care & WhatsApp */}
+        {/* TAB 5: Newsletter, Care & WhatsApp */}
         {activeTab === "care_social" && (
           <div className="space-y-8">
+            {/* Newsletter Section */}
+            <div className="bg-ivory border border-sand rounded-sm p-6 space-y-4 shadow-sm">
+              <h3 className="font-serif text-xl text-charcoal font-medium pb-2 border-b border-sand">
+                Newsletter Section (নিউজলেটার সেকশন)
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-medium text-charcoal mb-1">Newsletter Headline</label>
+                  <input
+                    type="text"
+                    value={newsletterTitle}
+                    onChange={(e) => setNewsletterTitle(e.target.value)}
+                    className="w-full p-2.5 bg-ivory-light border border-sand rounded text-xs text-charcoal"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-charcoal mb-1">Newsletter Subtitle</label>
+                  <input
+                    type="text"
+                    value={newsletterSubtitle}
+                    onChange={(e) => setNewsletterSubtitle(e.target.value)}
+                    className="w-full p-2.5 bg-ivory-light border border-sand rounded text-xs text-charcoal"
+                  />
+                </div>
+              </div>
+            </div>
+
             {/* Social & WhatsApp */}
             <div className="bg-ivory border border-sand rounded-sm p-6 space-y-4 shadow-sm">
               <h3 className="font-serif text-xl text-charcoal font-medium pb-2 border-b border-sand">

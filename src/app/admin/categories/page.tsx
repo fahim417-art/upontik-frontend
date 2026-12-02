@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { useStore } from "@/context/StoreContext";
+import { CmsImageUploader } from "@/components/admin/CmsImageUploader";
 import {
   Layers,
   Plus,
@@ -30,6 +31,13 @@ export default function AdminCategoriesPage() {
   const [isActive, setIsActive] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const getAuthHeaders = () => {
+    const token = typeof window !== "undefined" ? localStorage.getItem("upontik_token") : null;
+    const headers: Record<string, string> = {};
+    if (token) headers["Authorization"] = `Bearer ${token}`;
+    return headers;
+  };
+
   useEffect(() => {
     fetchCategories();
   }, []);
@@ -37,7 +45,10 @@ export default function AdminCategoriesPage() {
   const fetchCategories = async () => {
     try {
       setIsLoading(true);
-      const res = await fetch("/api/admin/categories");
+      const res = await fetch("/api/admin/categories", {
+        headers: getAuthHeaders(),
+        credentials: "include",
+      });
       const data = await res.json();
       if (data.success) {
         setCategories(data.data);
@@ -54,7 +65,7 @@ export default function AdminCategoriesPage() {
     setName("");
     setSlug("");
     setDescription("");
-    setImage("https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&q=85&w=800");
+    setImage("");
     setDisplayOrder(String(categories.length + 1));
     setIsActive(true);
     setIsModalOpen(true);
@@ -93,13 +104,15 @@ export default function AdminCategoriesPage() {
       if (editingCategory) {
         res = await fetch(`/api/admin/categories/${editingCategory._id}`, {
           method: "PATCH",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", ...getAuthHeaders() },
+          credentials: "include",
           body: JSON.stringify(payload),
         });
       } else {
         res = await fetch("/api/admin/categories", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", ...getAuthHeaders() },
+          credentials: "include",
           body: JSON.stringify(payload),
         });
       }
@@ -287,19 +300,12 @@ export default function AdminCategoriesPage() {
                   />
                 </div>
 
-                <div>
-                  <label className="block font-medium text-charcoal mb-1">
-                    Cover Banner Image URL *
-                  </label>
-                  <input
-                    type="url"
-                    value={image}
-                    onChange={(e) => setImage(e.target.value)}
-                    required
-                    placeholder="https://..."
-                    className="w-full p-2.5 bg-ivory-light border border-sand rounded text-charcoal focus:outline-none focus:border-mustard"
-                  />
-                </div>
+                <CmsImageUploader
+                  label="Cover Banner Image *"
+                  value={image}
+                  onChange={setImage}
+                  aspectClass="h-36"
+                />
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
