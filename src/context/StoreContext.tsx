@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from "react";
+import { Language, translate } from "@/lib/i18n";
 
 export interface CartItem {
   productId: string;
@@ -67,6 +68,12 @@ interface StoreContextType {
   theme: "light" | "dark";
   toggleTheme: () => void;
   setTheme: (theme: "light" | "dark") => void;
+
+  // Language (English / Bangla)
+  lang: Language;
+  setLang: (lang: Language) => void;
+  toggleLang: () => void;
+  t: (key: string, fallback?: string) => string;
 }
 
 const StoreContext = createContext<StoreContextType | undefined>(undefined);
@@ -91,6 +98,31 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   // Theme State (Day / Night Mode)
   const [theme, setThemeState] = useState<"light" | "dark">("light");
+
+  // Language State (EN / BN)
+  const [lang, setLangState] = useState<Language>("en");
+
+  useEffect(() => {
+    try {
+      const savedLang = localStorage.getItem("upontik_lang") as Language | null;
+      if (savedLang === "en" || savedLang === "bn") {
+        setLangState(savedLang);
+      }
+    } catch {}
+  }, []);
+
+  const setLang = (newLang: Language) => {
+    setLangState(newLang);
+    try {
+      localStorage.setItem("upontik_lang", newLang);
+    } catch {}
+  };
+
+  const toggleLang = () => {
+    setLang(lang === "en" ? "bn" : "en");
+  };
+
+  const t = (key: string, fallback?: string) => translate(key, lang, fallback);
 
   useEffect(() => {
     try {
@@ -340,6 +372,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         theme,
         toggleTheme,
         setTheme,
+        lang,
+        setLang,
+        toggleLang,
+        t,
       }}
     >
       {children}

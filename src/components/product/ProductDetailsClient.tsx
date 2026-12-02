@@ -40,7 +40,7 @@ export function ProductDetailsClient({
   initialReviews,
 }: ProductDetailsClientProps) {
   const router = useRouter();
-  const { addToCart, isInWishlist, toggleWishlist, showToast } = useStore();
+  const { addToCart, isInWishlist, toggleWishlist, showToast, t, lang } = useStore();
 
   const images =
     product.images && product.images.length > 0
@@ -146,21 +146,32 @@ export function ProductDetailsClient({
 
     setIsSubmittingReview(true);
     try {
-      const newRev = {
-        _id: `rev_${Date.now()}`,
-        productId: product._id,
-        customerName: reviewName,
-        rating: reviewRating,
-        title: reviewTitle,
-        comment: reviewComment,
-        isVerifiedPurchase: true,
-        createdAt: new Date(),
-      };
-      setReviews([newRev, ...reviews]);
-      showToast("Thank you. Your patron review has been recorded.", "success");
-      setReviewName("");
-      setReviewTitle("");
-      setReviewComment("");
+      const token = typeof window !== "undefined" ? localStorage.getItem("upontik_token") : null;
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+
+      const res = await fetch("/api/reviews", {
+        method: "POST",
+        headers,
+        credentials: "include",
+        body: JSON.stringify({
+          productId: String(product._id),
+          customerName: reviewName.trim(),
+          rating: reviewRating,
+          title: reviewTitle.trim(),
+          comment: reviewComment.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (data.success && data.data) {
+        setReviews([data.data, ...reviews]);
+        showToast("Thank you. Your patron review has been recorded.", "success");
+        setReviewName("");
+        setReviewTitle("");
+        setReviewComment("");
+      } else {
+        showToast(data.error || "Failed to submit review", "error");
+      }
     } catch {
       showToast("Failed to submit review", "error");
     } finally {
@@ -192,17 +203,17 @@ export function ProductDetailsClient({
       {/* Main Two-Column Editorial Product Experience */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
 
-        {/* Left Column: Gallery & Magnifier (7 Cols) */}
-        <div className="lg:col-span-7 flex flex-col-reverse sm:flex-row gap-4 items-start">
+        {/* Left Column: Sticky Gallery & Magnifier (7 Cols) */}
+        <div className="lg:col-span-7 lg:sticky lg:top-24 flex flex-col-reverse sm:flex-row gap-4 items-start">
 
           {/* Thumbnails list */}
-          <div className="flex sm:flex-col gap-3 overflow-x-auto sm:overflow-visible w-full sm:w-24 shrink-0 pb-2 sm:pb-0 scrollbar-none">
+          <div className="flex sm:flex-col gap-3 overflow-x-auto sm:overflow-visible w-full sm:w-20 shrink-0 pb-2 sm:pb-0 scrollbar-none">
             {images.map((img: any, idx: number) => (
               <button
                 key={idx}
                 onClick={() => setSelectedImageIndex(idx)}
-                className={`relative w-16 h-20 sm:w-24 sm:h-28 rounded-xs overflow-hidden bg-sand/20 dark:bg-[#1E1A16] border transition-all ${selectedImageIndex === idx
-                  ? "border-[#D49542] ring-1 ring-[#D49542] shadow-sm"
+                className={`relative w-16 h-20 sm:w-20 sm:h-24 rounded-lg overflow-hidden bg-sand/20 dark:bg-[#1E1A16] border-2 transition-all ${selectedImageIndex === idx
+                  ? "border-[#E87A30] ring-2 ring-[#E87A30]/25 shadow-md scale-[1.02]"
                   : "border-sand/60 dark:border-[#2C2620] opacity-70 hover:opacity-100"
                   }`}
                 aria-label={`View angle ${idx + 1}`}
@@ -211,7 +222,7 @@ export function ProductDetailsClient({
                   src={img.url}
                   alt={img.alt || `${product.name} view ${idx + 1}`}
                   fill
-                  sizes="96px"
+                  sizes="80px"
                   className="object-cover"
                 />
               </button>
@@ -224,7 +235,7 @@ export function ProductDetailsClient({
             onMouseEnter={() => setIsZoomed(true)}
             onMouseLeave={() => setIsZoomed(false)}
             onMouseMove={handleMouseMove}
-            className="relative w-full aspect-[4/5] rounded-xs overflow-hidden bg-sand/20 dark:bg-[#1E1A16] border border-sand dark:border-[#2C2620] shadow-xl group cursor-crosshair"
+            className="relative w-full aspect-[4/5] rounded-xl overflow-hidden bg-sand/20 dark:bg-[#1E1A16] border border-[#E8DFC8] dark:border-[#2C2620] shadow-2xl group cursor-crosshair"
           >
             <Image
               src={images[selectedImageIndex]?.url || images[0]?.url}
@@ -241,15 +252,22 @@ export function ProductDetailsClient({
               }
             />
 
+            {/* Image Counter Pill */}
+            {images.length > 1 && (
+              <span className="absolute top-4 right-4 bg-black/55 backdrop-blur-md text-white text-[10px] font-mono px-2.5 py-1 rounded-full border border-white/15">
+                0{selectedImageIndex + 1} / 0{images.length}
+              </span>
+            )}
+
             {/* Zoom Tooltip Hint */}
-            <div className="absolute bottom-4 right-4 bg-black/60 backdrop-blur-sm text-white px-2.5 py-1 rounded-full text-[10px] font-sans flex items-center gap-1 opacity-70 group-hover:opacity-100 transition-opacity pointer-events-none">
-              <ZoomIn className="w-3 h-3 text-[#D49542]" />
-              <span>Hover to Zoom Weave</span>
+            <div className="absolute bottom-4 right-4 bg-black/60 backdrop-blur-sm text-white px-2.5 py-1 rounded-full text-[10px] font-sans flex items-center gap-1 opacity-75 group-hover:opacity-100 transition-opacity pointer-events-none">
+              <ZoomIn className="w-3 h-3 text-[#FF944D]" />
+              <span>{lang === "bn" ? "জুম করতে মাউস রাখুন" : "Hover to Zoom"}</span>
             </div>
 
             {isDiscounted && (
-              <span className="absolute top-4 left-4 bg-[#D49542] text-[#0E0C0A] text-[10px] font-sans font-bold uppercase tracking-wideDisplay px-3 py-1 rounded-full shadow-md">
-                Studio Special
+              <span className="absolute top-4 left-4 bg-gradient-to-r from-[#C85A17] to-[#E87A30] text-white text-[10px] font-sans font-bold uppercase tracking-wideDisplay px-3 py-1 rounded-full shadow-md">
+                {Math.round(((product.price - activePrice) / product.price) * 100)}% OFF
               </span>
             )}
             {product.categorySlug === "dhol-bag" && (
@@ -260,16 +278,16 @@ export function ProductDetailsClient({
           </div>
         </div>
 
-        {/* Right Column: Information, Pricing, & Ordering (5 Cols) */}
-        <div className="lg:col-span-5 flex flex-col justify-between">
+        {/* Right Column: Pro Glass Buying Panel (5 Cols) */}
+        <div className="lg:col-span-5 bg-white/75 dark:bg-[#171411]/85 backdrop-blur-md border border-[#E8DFC8] dark:border-[#2C2620] rounded-xl p-6 sm:p-8 shadow-sm flex flex-col justify-between">
           <div>
             {/* Silhouette & SKU metadata */}
             <div className="flex items-center justify-between text-xs font-sans text-charcoal-muted dark:text-[#A39789] mb-2">
               <Link
                 href={`/category/${category?.slug || "dhol-bag"}`}
-                className="text-[#80644B] dark:text-[#D49542] uppercase tracking-wideDisplay font-bold hover:text-[#B87932] transition-colors flex items-center gap-1.5"
+                className="text-[#C85A17] dark:text-[#FF944D] uppercase tracking-wideDisplay font-bold hover:underline transition-colors flex items-center gap-1.5"
               >
-                <Sparkles className="w-3 h-3 text-[#D49542]" />
+                <Sparkles className="w-3 h-3 text-[#E87A30]" />
                 <span>{category?.name || "Artisan Silhouette"}</span>
               </Link>
               <span className="font-mono text-[11px] text-charcoal-muted dark:text-[#A39789] tracking-wider">
@@ -278,13 +296,36 @@ export function ProductDetailsClient({
             </div>
 
             {/* Product Title */}
-            <h1 className="font-serif text-3xl sm:text-4xl lg:text-[2.75rem] text-charcoal dark:text-[#F5EFE8] font-normal leading-[1.12] mb-4">
+            <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl text-charcoal dark:text-[#F5EFE8] font-normal leading-[1.14] mb-3">
               {product.name}
             </h1>
 
+            {/* Rating Summary Chip */}
+            <a
+              href="#reviews-section"
+              className="inline-flex items-center gap-2 text-xs text-[#80644B] dark:text-[#A39789] mb-4 hover:text-[#E87A30] transition-colors"
+            >
+              <div className="flex items-center gap-0.5 text-[#E87A30]">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <Star key={i} className="w-3.5 h-3.5 fill-[#E87A30]" />
+                ))}
+              </div>
+              <span className="font-mono font-bold text-[#211D1A] dark:text-[#FAF6F0]">
+                {reviews.length > 0
+                  ? (
+                      reviews.reduce((acc: number, r: any) => acc + (r.rating || 5), 0) /
+                      reviews.length
+                    ).toFixed(1)
+                  : "5.0"}
+              </span>
+              <span>
+                ({reviews.length} {t("product.reviews")})
+              </span>
+            </a>
+
             {/* Price Badge */}
             <div className="flex flex-wrap items-baseline gap-3 mb-4 pb-4 border-b border-sand/60 dark:border-[#2C2620]">
-              <span className="font-serif text-2xl sm:text-3xl font-semibold text-charcoal dark:text-[#FAF6F0]">
+              <span className="font-serif text-2xl sm:text-3xl font-bold text-[#C85A17] dark:text-[#FF944D]">
                 {formatPrice(activePrice)}
               </span>
               {isDiscounted && (
@@ -292,19 +333,20 @@ export function ProductDetailsClient({
                   <span className="font-serif text-lg text-charcoal-muted dark:text-[#A39789] line-through opacity-70">
                     {formatPrice(product.price)}
                   </span>
-                  <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#D49542] text-[#0E0C0A] shadow-xs">
-                    {Math.round(((product.price - activePrice) / product.price) * 100)}% OFF
+                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#E87A30]/15 text-[#C85A17] dark:text-[#FF944D] border border-[#E87A30]/40">
+                    {t("product.save")} {formatPrice(product.price - activePrice)}
                   </span>
                 </>
               )}
-              {product.isFreeShipping && (
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 flex items-center gap-1">
-                  <Truck className="w-3.5 h-3.5" /> ফ্রি ডেলিভারি (Free Shipping)
+              {product.isFreeShipping ? (
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 flex items-center gap-1">
+                  <Truck className="w-3.5 h-3.5" /> {t("product.freeDelivery")}
+                </span>
+              ) : (
+                <span className="text-[11px] font-mono text-[#80644B] dark:text-[#A39789] ml-auto">
+                  {t("product.dhakaDelivery")}
                 </span>
               )}
-              <span className="text-[11px] font-sans text-[#80644B] dark:text-[#D49542] ml-auto bg-[#EAE0D0]/40 dark:bg-[#1E1A16] px-2.5 py-0.5 rounded-full border border-[#D49542]/20">
-                All Studio Taxes Included
-              </span>
             </div>
 
             {/* Active Coupon Promo Card */}
@@ -412,19 +454,19 @@ export function ProductDetailsClient({
               <button
                 onClick={handleAddToCart}
                 disabled={isAdded || isOutOfStock}
-                className="w-full py-4 bg-[#211D1A] dark:bg-[#D49542] text-ivory dark:text-[#0E0C0A] text-xs uppercase tracking-wideDisplay font-bold rounded-full flex items-center justify-center gap-2 hover:bg-[#B87932] dark:hover:bg-[#E8B878] shadow-lg transition-all duration-200 disabled:opacity-50"
+                className="w-full py-4 bg-[#211D1A] dark:bg-[#D49542] text-ivory dark:text-[#0E0C0A] text-xs uppercase tracking-wideDisplay font-bold rounded-full flex items-center justify-center gap-2 hover:bg-[#3A281E] dark:hover:bg-[#E8B878] shadow-lg transition-all duration-200 disabled:opacity-50"
               >
                 {isAdded ? (
                   <>
                     <Check className="w-4 h-4 text-emerald-400" />
-                    <span>Piece Added To Bag</span>
+                    <span>{t("product.added")}</span>
                   </>
                 ) : isOutOfStock ? (
-                  <span>Out of Stock</span>
+                  <span>{t("product.outOfStock")}</span>
                 ) : (
                   <>
                     <ShoppingBag className="w-4 h-4" />
-                    <span>Add to Shopping Bag</span>
+                    <span>{t("product.addToBag")}</span>
                   </>
                 )}
               </button>
@@ -433,9 +475,9 @@ export function ProductDetailsClient({
                 <button
                   onClick={handleBuyNow}
                   disabled={isOutOfStock}
-                  className="flex-1 py-3.5 bg-[#B87932] hover:bg-[#A36827] text-white text-xs uppercase tracking-wideDisplay font-bold rounded-full shadow-md transition-all duration-200 text-center disabled:opacity-50"
+                  className="flex-1 py-3.5 bg-gradient-to-r from-[#C85A17] via-[#E87A30] to-[#D49542] hover:opacity-95 text-white text-xs uppercase tracking-wideDisplay font-bold rounded-full shadow-lg transition-all duration-200 text-center disabled:opacity-50"
                 >
-                  Instant Studio Checkout
+                  {t("product.buyNow")}
                 </button>
 
                 <button
@@ -565,7 +607,7 @@ export function ProductDetailsClient({
       </div>
 
       {/* Customer Reviews Section */}
-      <section className="mt-20 pt-16 border-t border-sand/60 dark:border-[#2C2620]">
+      <section id="reviews-section" className="mt-20 pt-16 border-t border-sand/60 dark:border-[#2C2620]">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-10">
             <span className="text-[10px] uppercase tracking-wideDisplay text-[#80644B] dark:text-[#D49542] font-bold block mb-1">

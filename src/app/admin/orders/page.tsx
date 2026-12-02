@@ -24,6 +24,7 @@ import {
   CheckSquare,
   Square,
   Layers,
+  Trash2,
 } from "lucide-react";
 import { FloralHeaderOrnament } from "@/components/ui/FloralMotif";
 
@@ -45,6 +46,13 @@ export default function AdminOrdersPage() {
   const [trackingNumber, setTrackingNumber] = useState("");
   const [trackingUrl, setTrackingUrl] = useState("");
   const [isUpdating, setIsUpdating] = useState(false);
+
+  const getAuthHeaders = () => {
+    const token = typeof window !== "undefined" ? localStorage.getItem("upontik_token") : null;
+    const headers: Record<string, string> = {};
+    if (token) headers["Authorization"] = `Bearer ${token}`;
+    return headers;
+  };
 
   useEffect(() => {
     fetchOrders();
@@ -80,7 +88,7 @@ export default function AdminOrdersPage() {
         statusFilter === "all"
           ? "/api/admin/orders"
           : `/api/admin/orders?status=${statusFilter}`;
-      const res = await fetch(url, { credentials: "include" });
+      const res = await fetch(url, { headers: getAuthHeaders(), credentials: "include" });
       const data = await res.json();
       if (data.success) {
         setOrders(data.data);
@@ -110,7 +118,7 @@ export default function AdminOrdersPage() {
       const orderIdentifier = selectedOrder._id || selectedOrder.orderNumber;
       const res = await fetch(`/api/admin/orders/${orderIdentifier}`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...getAuthHeaders() },
         credentials: "include",
         body: JSON.stringify({
           status: newStatus,
@@ -132,6 +140,64 @@ export default function AdminOrdersPage() {
       showToast("Status update failed", "error");
     } finally {
       setIsUpdating(false);
+    }
+  };
+
+  const handleDeleteOrder = async (orderId: string, orderNumber: string) => {
+    if (!confirm(`অর্ডার #${orderNumber} কি স্থায়ীভাবে ডিলিট করতে চান? এটি ডাটাবেজ থেকে সম্পূর্ণ মুছে যাবে।`)) {
+      return;
+    }
+
+    try {
+      const res = await fetch(`/api/admin/orders/${encodeURIComponent(orderId)}`, {
+        method: "DELETE",
+        headers: getAuthHeaders(),
+        credentials: "include",
+      });
+      const data = await res.json();
+      if (data.success) {
+        showToast(data.message || `Order #${orderNumber} deleted.`, "success");
+        setOrders((prev) => prev.filter((o) => (o._id || o.orderNumber) !== orderId));
+        setSelectedOrderIds((prev) => prev.filter((id) => id !== orderId));
+        if (selectedOrder && (selectedOrder._id || selectedOrder.orderNumber) === orderId) {
+          setSelectedOrder(null);
+        }
+      } else {
+        showToast(data.error || "Failed to delete order", "error");
+      }
+    } catch {
+      showToast("Failed to delete order", "error");
+    }
+  };
+
+  const handleBulkDeleteOrders = async () => {
+    if (selectedOrderIds.length === 0) return;
+    if (!confirm(`নির্বাচিত ${selectedOrderIds.length}টি অর্ডার কি স্থায়ীভাবে ডিলিট করতে চান?`)) {
+      return;
+    }
+
+    setIsBulkUpdating(true);
+    try {
+      const res = await fetch("/api/admin/orders/bulk-delete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...getAuthHeaders() },
+        credentials: "include",
+        body: JSON.stringify({ ids: selectedOrderIds }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        showToast(data.message || "Selected orders deleted.", "success");
+        setOrders((prev) =>
+          prev.filter((o) => !selectedOrderIds.includes(o._id || o.orderNumber))
+        );
+        setSelectedOrderIds([]);
+      } else {
+        showToast(data.error || "Bulk delete failed", "error");
+      }
+    } catch {
+      showToast("Bulk delete failed", "error");
+    } finally {
+      setIsBulkUpdating(false);
     }
   };
 
@@ -343,6 +409,14 @@ export default function AdminOrdersPage() {
               Delivered
             </button>
             <button
+              onClick={handleBulkDeleteOrders}
+              disabled={isBulkUpdating}
+              className="px-3 py-1 bg-red-600 text-white rounded font-bold hover:bg-red-700 inline-flex items-center gap-1"
+            >
+              <Trash2 className="w-3 h-3" />
+              <span>Delete Selected</span>
+            </button>
+            <button
               onClick={() => setSelectedOrderIds([])}
               className="text-xs text-charcoal-muted underline ml-2"
             >
@@ -460,12 +534,24 @@ export default function AdminOrdersPage() {
                         {new Date(ord.createdAt).toLocaleDateString()}
                       </td>
                       <td className="py-3.5 px-3 text-right">
-                        <button
-                          onClick={() => openInspectModal(ord)}
-                          className="py-1 px-3 bg-[#FAF7F2] dark:bg-[#1E1A16] border border-[#E8DFC8] dark:border-[#2C2620] hover:border-[#D49542] text-[#211D1A] dark:text-[#F5EFE8] rounded-full text-xs font-medium transition-colors"
-                        >
-                          Inspect
-                        </button>
+                        <div className="inline-flex items-center gap-1.5">
+                          <button
+                            onClick={() => openInspectModal(ord)}
+                            className="py-1 px-3 bg-[#FAF7F2] dark:bg-[#1E1A16] border border-[#E8DFC8] dark:border-[#2C2620] hover:border-[#D49542] text-[#211D1A] dark:text-[#F5EFE8] rounded-full text-xs font-medium transition-colors"
+                          >
+                            Inspect
+                          </button>
+                          {ord.orderStatus === "cancelled" && (
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteOrder(ordId, ord.orderNumber)}
+                              title="Delete Cancelled Order"
+                              className="p-1.5 text-red-600 hover:text-red-800 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-full transition-colors"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   );
@@ -661,21 +747,40 @@ export default function AdminOrdersPage() {
                 />
               </div>
 
-              <div className="flex justify-end gap-3 pt-3">
-                <button
-                  type="button"
-                  onClick={() => setSelectedOrder(null)}
-                  className="py-2.5 px-5 rounded-full border border-[#E8DFC8] dark:border-[#2C2620] text-xs text-[#80644B] dark:text-[#A39789] hover:text-[#211D1A] dark:hover:text-white"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={isUpdating}
-                  className="py-2.5 px-6 rounded-full bg-[#211D1A] dark:bg-[#D49542] text-ivory dark:text-[#0E0C0A] text-xs font-bold uppercase tracking-editorial hover:bg-[#B87932] dark:hover:bg-[#E8B878] transition-colors disabled:opacity-50"
-                >
-                  {isUpdating ? "Saving..." : "Update Status"}
-                </button>
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-3">
+                <div>
+                  {selectedOrder.orderStatus === "cancelled" && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleDeleteOrder(
+                          selectedOrder._id || selectedOrder.orderNumber,
+                          selectedOrder.orderNumber
+                        )
+                      }
+                      className="py-2.5 px-4 rounded-full bg-red-600 hover:bg-red-700 text-white text-xs font-bold uppercase tracking-editorial inline-flex items-center gap-1.5 transition-colors"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Delete Order</span>
+                    </button>
+                  )}
+                </div>
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedOrder(null)}
+                    className="py-2.5 px-5 rounded-full border border-[#E8DFC8] dark:border-[#2C2620] text-xs text-[#80644B] dark:text-[#A39789] hover:text-[#211D1A] dark:hover:text-white"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isUpdating}
+                    className="py-2.5 px-6 rounded-full bg-[#211D1A] dark:bg-[#D49542] text-ivory dark:text-[#0E0C0A] text-xs font-bold uppercase tracking-editorial hover:bg-[#B87932] dark:hover:bg-[#E8B878] transition-colors disabled:opacity-50"
+                  >
+                    {isUpdating ? "Saving..." : "Update Status"}
+                  </button>
+                </div>
               </div>
             </form>
           </div>

@@ -86,6 +86,9 @@ export function Navbar() {
     logout,
     theme,
     toggleTheme,
+    lang,
+    toggleLang,
+    t,
   } = useStore();
 
   const [isScrolled, setIsScrolled] = useState(false);
@@ -137,12 +140,12 @@ export function Navbar() {
               {/* Home */}
               <Link
                 href="/"
-                className={`transition-colors relative py-1 hover:text-mustard ${pathname === "/" ? "text-[#F3EBDD] font-semibold" : "text-[#F3EBDD]/80"
+                className={`transition-colors relative py-1 hover:text-[#FF944D] ${pathname === "/" ? "text-[#FFF5EC] font-semibold" : "text-[#FFF5EC]/80"
                   }`}
               >
-                Home
+                {t("nav.home")}
                 {pathname === "/" && (
-                  <span className="absolute bottom-0 left-0 w-full h-[1.5px] bg-mustard rounded-full" />
+                  <span className="absolute bottom-0 left-0 w-full h-[1.5px] bg-[#E87A30] rounded-full" />
                 )}
               </Link>
 
@@ -154,12 +157,12 @@ export function Navbar() {
               >
                 <Link
                   href="/shop"
-                  className={`flex items-center gap-1 transition-colors relative py-1 hover:text-mustard ${pathname.startsWith("/shop") || pathname.startsWith("/category")
-                    ? "text-[#F3EBDD] font-semibold"
-                    : "text-[#F3EBDD]/80"
+                  className={`flex items-center gap-1 transition-colors relative py-1 hover:text-[#FF944D] ${pathname.startsWith("/shop") || pathname.startsWith("/category")
+                    ? "text-[#FFF5EC] font-semibold"
+                    : "text-[#FFF5EC]/80"
                     }`}
                 >
-                  <span>Shop</span>
+                  <span>{t("nav.shop")}</span>
                   <ChevronDown
                     className={`w-3.5 h-3.5 transition-transform duration-200 ${isShopMenuOpen ? "rotate-180 text-mustard" : "text-[#F3EBDD]/60"
                       }`}
@@ -216,12 +219,12 @@ export function Navbar() {
               {/* Our Story */}
               <Link
                 href="/story"
-                className={`transition-colors relative py-1 hover:text-mustard ${pathname === "/story" ? "text-[#F3EBDD] font-semibold" : "text-[#F3EBDD]/80"
+                className={`transition-colors relative py-1 hover:text-[#FF944D] ${pathname === "/story" ? "text-[#FFF5EC] font-semibold" : "text-[#FFF5EC]/80"
                   }`}
               >
-                Our Story
+                {t("nav.story")}
                 {pathname === "/story" && (
-                  <span className="absolute bottom-0 left-0 w-full h-[1.5px] bg-mustard rounded-full" />
+                  <span className="absolute bottom-0 left-0 w-full h-[1.5px] bg-[#E87A30] rounded-full" />
                 )}
               </Link>
 
@@ -233,9 +236,9 @@ export function Navbar() {
               >
                 <button
                   type="button"
-                  className="flex items-center gap-1 transition-colors relative py-1 hover:text-mustard text-[#F3EBDD]/80"
+                  className="flex items-center gap-1 transition-colors relative py-1 hover:text-[#FF944D] text-[#FFF5EC]/80"
                 >
-                  <span>Collections</span>
+                  <span>{t("nav.collections")}</span>
                   <ChevronDown
                     className={`w-3.5 h-3.5 transition-transform duration-200 ${isCollectionsOpen ? "rotate-180 text-mustard" : "text-[#F3EBDD]/60"
                       }`}
@@ -288,15 +291,26 @@ export function Navbar() {
                 className={`transition-colors relative py-1 hover:text-[#FF944D] ${pathname === "/contact" ? "text-[#FFF5EC] font-semibold" : "text-[#FFF5EC]/80"
                   }`}
               >
-                Contact
+                {t("nav.contact")}
                 {pathname === "/contact" && (
                   <span className="absolute bottom-0 left-0 w-full h-[1.5px] bg-[#E87A30] rounded-full" />
                 )}
               </Link>
             </nav>
 
-            {/* Right: Action Icons (Day/Night, Search, Wishlist, Cart, Account) */}
+            {/* Right: Action Icons (EN/বাং, Day/Night, Search, Wishlist, Cart, Account) */}
             <div className="flex items-center gap-1 sm:gap-2.5">
+              {/* Language Switcher (English ↔ বাংলা) */}
+              <button
+                type="button"
+                onClick={toggleLang}
+                title={lang === "en" ? "Switch to বাংলা" : "Switch to English"}
+                className="px-2 py-1 rounded-full border border-[#E87A30]/45 bg-[#3E1F10]/80 text-[10px] sm:text-[11px] font-mono font-bold text-[#FFF5EC] hover:border-[#FF944D] hover:text-[#FF944D] transition-colors flex items-center gap-1"
+              >
+                <span className={lang === "en" ? "text-[#FF944D]" : "opacity-60"}>EN</span>
+                <span className="opacity-40">|</span>
+                <span className={lang === "bn" ? "text-[#FF944D]" : "opacity-60"}>বাং</span>
+              </button>
               {/* Day / Night Mode Toggle */}
               <button
                 onClick={toggleTheme}

@@ -602,7 +602,7 @@ export default function CheckoutPage() {
           <div className="lg:col-span-7 space-y-6 sm:space-y-7">
 
             {/* Step 1: Patron Identity & Customer Account */}
-            <div id="customer-auth-section" className="bg-ivory dark:bg-[#171411] border border-sand/70 dark:border-[#2C2620] rounded-sm p-4 sm:p-7 shadow-sm space-y-4">
+            <div id="customer-auth-section" className="bg-white/80 dark:bg-[#171411]/90 backdrop-blur-md border border-[#E8DFC8] dark:border-[#2C2620] rounded-xl p-5 sm:p-7 shadow-sm space-y-4">
               <div className="flex items-center justify-between pb-3 border-b border-sand/60 dark:border-[#2C2620]">
                 <div className="flex items-center gap-2.5">
                   <span className="w-6 h-6 rounded-full bg-[#211D1A] dark:bg-[#D49542] text-ivory dark:text-[#0E0C0A] text-xs font-mono font-bold flex items-center justify-center">
@@ -610,10 +610,10 @@ export default function CheckoutPage() {
                   </span>
                   <div>
                     <h2 className="font-serif text-xl sm:text-2xl font-normal">
-                      Patron Identity & Customer ID
+                      Customer Details & Identity
                     </h2>
                     <p className="text-[11px] text-[#80644B] dark:text-[#A39789]">
-                      অর্ডার হিস্ট্রি ও লাইভ পার্সেল ট্র্যাকিংয়ের জন্য কাস্টমার আইডি আবশ্যক
+                      লগইন ছাড়াই সরাসরি অর্ডার করুন অথবা Google দিয়ে দ্রুত সাইন-ইন করুন
                     </p>
                   </div>
                 </div>
@@ -709,232 +709,74 @@ export default function CheckoutPage() {
                   </div>
                 </div>
               ) : (
-                /* If user is NOT signed in: Tabbed Customer ID Creation / Sign In */
+                /* Guest Quick Checkout + Optional Google Sign-In (No password or Sign-In tab clutter) */
                 <div className="space-y-4 pt-1">
-                  {/* Mode Tabs */}
-                  <div className="flex border-b border-sand/60 dark:border-[#2C2620]">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setAuthTab("register");
-                        setAuthError("");
-                      }}
-                      className={`pb-2.5 px-4 text-xs font-semibold uppercase tracking-wideDisplay transition-colors relative ${
-                        authTab === "register"
-                          ? "text-[#D49542] border-b-2 border-[#D49542]"
-                          : "text-charcoal-muted dark:text-[#A39789] hover:text-charcoal dark:hover:text-white"
-                      }`}
-                    >
-                      <span className="flex items-center gap-1.5">
-                        <UserPlus className="w-3.5 h-3.5" />
-                        নতুন কাস্টমার আইডি খুলুন (Create ID)
+                  <div className="p-3.5 bg-[#FAF7F2] dark:bg-[#1E1A16] border border-[#E87A30]/35 rounded-lg text-xs text-[#80644B] dark:text-[#D49542] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex items-center gap-2">
+                      <Sparkles className="w-4 h-4 shrink-0 text-[#E87A30]" />
+                      <span>
+                        লগইন ছাড়াই সরাসরি অর্ডার করতে নিচে আপনার নাম ও মোবাইল নম্বর দিন, অথবা চাইলে <strong>Google Sign-In</strong> করুন।
                       </span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setAuthTab("login");
-                        setAuthError("");
-                      }}
-                      className={`pb-2.5 px-4 text-xs font-semibold uppercase tracking-wideDisplay transition-colors relative ${
-                        authTab === "login"
-                          ? "text-[#D49542] border-b-2 border-[#D49542]"
-                          : "text-charcoal-muted dark:text-[#A39789] hover:text-charcoal dark:hover:text-white"
-                      }`}
-                    >
-                      <span className="flex items-center gap-1.5">
-                        <LogIn className="w-3.5 h-3.5" />
-                        পূর্বের একাউন্টে সাইন-ইন (Sign In)
-                      </span>
-                    </button>
+                    </div>
+                    <div className="w-full sm:w-52 shrink-0">
+                      <GoogleSignInButton label="Google দিয়ে সাইন-ইন" redirectTo="" />
+                    </div>
                   </div>
 
-                  {authError && (
-                    <div className="p-3 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 rounded text-xs text-red-700 dark:text-red-300 flex items-center gap-2">
-                      <AlertCircle className="w-4 h-4 shrink-0" />
-                      <span>{authError}</span>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="sm:col-span-2">
+                      <label className="block text-xs font-semibold mb-1.5">
+                        আপনার পুরো নাম (Full Name) *
+                      </label>
+                      <input
+                        type="text"
+                        value={fullName}
+                        onChange={(e) => setFullName(e.target.value)}
+                        placeholder="e.g. Samira Rahman"
+                        required
+                        className="w-full p-3 bg-ivory dark:bg-[#1E1A16] border border-sand/80 dark:border-[#2C2620] rounded-lg text-xs sm:text-sm focus:outline-none focus:border-[#E87A30] transition-colors"
+                      />
                     </div>
-                  )}
 
-                  {authTab === "register" ? (
-                    /* Tab 1: New Customer ID Registration */
-                    <div className="space-y-4">
-                      <div className="p-3 bg-[#FAF7F2] dark:bg-[#1E1A16] border border-[#D49542]/30 rounded text-xs text-[#80644B] dark:text-[#D49542] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div className="flex items-center gap-2">
-                          <Sparkles className="w-4 h-4 shrink-0 text-[#D49542]" />
-                          <span>
-                            লগইন ছাড়াই সরাসরি অর্ডার করতে নিচে আপনার নাম ও মোবাইল নম্বর দিন, অথবা চাইলে <strong>Google Sign-In</strong> করুন।
-                          </span>
-                        </div>
-                        <div className="w-full sm:w-56 shrink-0">
-                          <GoogleSignInButton label="Google দিয়ে সাইন-ইন" redirectTo="" />
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div className="sm:col-span-2">
-                          <label className="block text-xs font-semibold mb-1">
-                            আপনার পুরো নাম (Full Name) *
-                          </label>
-                          <input
-                            type="text"
-                            value={fullName}
-                            onChange={(e) => setFullName(e.target.value)}
-                            placeholder="e.g. Samira Rahman"
-                            required
-                            className="w-full p-3 bg-ivory dark:bg-[#1E1A16] border border-sand/80 dark:border-[#2C2620] rounded-sm text-xs sm:text-sm focus:outline-none focus:border-[#D49542]"
-                          />
-                        </div>
-
-                        <div>
-                          <label className="block text-xs font-semibold mb-1">
-                            ইমেইল ঠিকানা (Email - ঐচ্ছিক)
-                          </label>
-                          <input
-                            type="email"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            placeholder="e.g. samira@example.com"
-                            className="w-full p-3 bg-ivory dark:bg-[#1E1A16] border border-sand/80 dark:border-[#2C2620] rounded-sm text-xs sm:text-sm focus:outline-none focus:border-[#D49542]"
-                          />
-                        </div>
-
-                        <div>
-                          <label className="block text-xs font-semibold mb-1">
-                            মোবাইল নম্বর (১১ ডিজিট) *
-                          </label>
-                          <input
-                            type="tel"
-                            value={phone}
-                            onChange={(e) => {
-                              setPhone(e.target.value);
-                              validatePhone(e.target.value);
-                            }}
-                            placeholder="e.g. 01711223344"
-                            required
-                            className={`w-full p-3 bg-ivory dark:bg-[#1E1A16] border rounded-sm text-xs sm:text-sm focus:outline-none font-mono ${
-                              phoneError ? "border-red-500" : "border-sand/80 dark:border-[#2C2620] focus:border-[#D49542]"
-                            }`}
-                          />
-                          {phoneError && (
-                            <span className="text-[11px] text-red-600 dark:text-red-400 block mt-1">
-                              {phoneError}
-                            </span>
-                          )}
-                        </div>
-
-                        <div>
-                          <label className="block text-xs font-semibold mb-1">
-                            কাস্টমার আইডি পাসওয়ার্ড (ঐচ্ছিক - একাউন্ট খুলতে চাইলে)
-                          </label>
-                          <div className="relative">
-                            <input
-                              type={showPassword ? "text" : "password"}
-                              value={accountPassword}
-                              onChange={(e) => setAccountPassword(e.target.value)}
-                              placeholder="সর্বনিম্ন ৬ অক্ষর (গেস্ট অর্ডারে দরকার নেই)"
-                              className="w-full p-3 pr-10 bg-ivory dark:bg-[#1E1A16] border border-sand/80 dark:border-[#2C2620] rounded-sm text-xs sm:text-sm focus:outline-none focus:border-[#D49542]"
-                            />
-                            <button
-                              type="button"
-                              onClick={() => setShowPassword(!showPassword)}
-                              className="absolute right-3 top-1/2 -translate-y-1/2 text-charcoal-muted hover:text-charcoal dark:hover:text-white"
-                            >
-                              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                            </button>
-                          </div>
-                        </div>
-
-                        <div>
-                          <label className="block text-xs font-semibold mb-1">
-                            পাসওয়ার্ড নিশ্চিত করুন (Confirm) *
-                          </label>
-                          <input
-                            type={showPassword ? "text" : "password"}
-                            value={confirmPassword}
-                            onChange={(e) => setConfirmPassword(e.target.value)}
-                            placeholder="পুনরায় পাসওয়ার্ড লিখুন"
-                            className="w-full p-3 bg-ivory dark:bg-[#1E1A16] border border-sand/80 dark:border-[#2C2620] rounded-sm text-xs sm:text-sm focus:outline-none focus:border-[#D49542]"
-                          />
-                        </div>
-                      </div>
-
-                      <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3">
-                        <button
-                          type="button"
-                          onClick={handleCreateCustomerAccount}
-                          disabled={isAuthenticating}
-                          className="w-full sm:w-auto px-6 py-2.5 bg-[#211D1A] dark:bg-[#D49542] hover:bg-[#B87932] text-ivory dark:text-[#0E0C0A] text-xs font-bold rounded-sm uppercase tracking-editorial transition-colors flex items-center justify-center gap-2 shadow-sm disabled:opacity-50"
-                        >
-                          {isAuthenticating ? (
-                            <>
-                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                              <span>কাস্টমার আইডি তৈরি হচ্ছে...</span>
-                            </>
-                          ) : (
-                            <>
-                              <UserPlus className="w-3.5 h-3.5" />
-                              <span>কাস্টমার আইডি নিশ্চিত করুন (Create Customer ID)</span>
-                            </>
-                          )}
-                        </button>
-                        <span className="text-[11px] text-charcoal-muted dark:text-[#A39789]">
-                          অথবা নিচে তথ্য দিয়ে সরাসরি অর্ডার করতে পারেন
+                    <div>
+                      <label className="block text-xs font-semibold mb-1.5">
+                        মোবাইল নম্বর (১১ ডিজিট) *
+                      </label>
+                      <input
+                        type="tel"
+                        value={phone}
+                        onChange={(e) => {
+                          setPhone(e.target.value);
+                          validatePhone(e.target.value);
+                        }}
+                        placeholder="e.g. 01711223344"
+                        required
+                        className={`w-full p-3 bg-ivory dark:bg-[#1E1A16] border rounded-lg text-xs sm:text-sm focus:outline-none font-mono transition-colors ${
+                          phoneError
+                            ? "border-red-500"
+                            : "border-sand/80 dark:border-[#2C2620] focus:border-[#E87A30]"
+                        }`}
+                      />
+                      {phoneError && (
+                        <span className="text-[11px] text-red-600 dark:text-red-400 block mt-1">
+                          {phoneError}
                         </span>
-                      </div>
+                      )}
                     </div>
-                  ) : (
-                    /* Tab 2: Existing Customer Sign In */
-                    <div className="space-y-4">
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                          <label className="block text-xs font-semibold mb-1">
-                            নিবন্ধিত ইমেইল (Email) *
-                          </label>
-                          <input
-                            type="email"
-                            value={loginEmail}
-                            onChange={(e) => setLoginEmail(e.target.value)}
-                            placeholder="e.g. samira@example.com"
-                            className="w-full p-3 bg-ivory dark:bg-[#1E1A16] border border-sand/80 dark:border-[#2C2620] rounded-sm text-xs sm:text-sm focus:outline-none focus:border-[#D49542]"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-xs font-semibold mb-1">
-                            পাসওয়ার্ড (Password) *
-                          </label>
-                          <input
-                            type="password"
-                            value={loginPassword}
-                            onChange={(e) => setLoginPassword(e.target.value)}
-                            placeholder="আপনার গোপন পাসওয়ার্ড"
-                            className="w-full p-3 bg-ivory dark:bg-[#1E1A16] border border-sand/80 dark:border-[#2C2620] rounded-sm text-xs sm:text-sm focus:outline-none focus:border-[#D49542]"
-                          />
-                        </div>
-                      </div>
 
-                      <div className="pt-2">
-                        <button
-                          type="button"
-                          onClick={handleInlineLogin}
-                          disabled={isAuthenticating}
-                          className="w-full sm:w-auto px-6 py-2.5 bg-[#211D1A] dark:bg-[#D49542] hover:bg-[#B87932] text-ivory dark:text-[#0E0C0A] text-xs font-bold rounded-sm uppercase tracking-editorial transition-colors flex items-center justify-center gap-2 shadow-sm disabled:opacity-50"
-                        >
-                          {isAuthenticating ? (
-                            <>
-                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                              <span>লগইন হচ্ছে...</span>
-                            </>
-                          ) : (
-                            <>
-                              <LogIn className="w-3.5 h-3.5" />
-                              <span>সাইন-ইন করুন (Sign In to Customer ID)</span>
-                            </>
-                          )}
-                        </button>
-                      </div>
+                    <div>
+                      <label className="block text-xs font-semibold mb-1.5">
+                        ইমেইল ঠিকানা (Email - ঐচ্ছিক)
+                      </label>
+                      <input
+                        type="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="e.g. samira@example.com"
+                        className="w-full p-3 bg-ivory dark:bg-[#1E1A16] border border-sand/80 dark:border-[#2C2620] rounded-lg text-xs sm:text-sm focus:outline-none focus:border-[#E87A30] transition-colors"
+                      />
                     </div>
-                  )}
+                  </div>
                 </div>
               )}
             </div>
@@ -1077,42 +919,13 @@ export default function CheckoutPage() {
                   />
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
-                      <Banknote className="w-4 h-4 text-[#D49542]" />
+                      <Banknote className="w-4 h-4 text-[#E87A30]" />
                       <span className="text-xs font-bold uppercase tracking-wideDisplay">
                         Cash on Delivery (ক্যাশ অন ডেলিভারি)
                       </span>
                     </div>
                     <p className="text-xs text-charcoal-muted dark:text-[#A39789] mt-1 leading-relaxed">
                       ডেলিভারি পার্সেল হাতে পেয়ে দেখে নেওয়ার পর কুরিয়ার রাইডারকে মূল্য পরিশোধ করুন।
-                    </p>
-                  </div>
-                </label>
-
-                {/* Mobile Banking / Online Gateway */}
-                <label
-                  className={`flex items-start gap-3.5 p-4 rounded-sm border cursor-pointer transition-all ${
-                    paymentMethod === "bkash" || paymentMethod === "nagad"
-                      ? "border-[#D49542] bg-[#FAF7F2] dark:bg-[#1E1A16] shadow-sm"
-                      : "border-sand/70 dark:border-[#2C2620] bg-ivory dark:bg-[#171411] hover:border-[#D49542]"
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name="payment"
-                    value="bkash"
-                    checked={paymentMethod === "bkash"}
-                    onChange={() => setPaymentMethod("bkash")}
-                    className="mt-1 accent-[#D49542] w-4 h-4"
-                  />
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2">
-                      <CreditCard className="w-4 h-4 text-[#D49542]" />
-                      <span className="text-xs font-bold uppercase tracking-wideDisplay">
-                        bKash / Nagad / Online Payment
-                      </span>
-                    </div>
-                    <p className="text-xs text-charcoal-muted dark:text-[#A39789] mt-1 leading-relaxed">
-                      অগ্রিম মোবাইল ব্যাংকিং পেমেন্ট। আপনার অর্ডারটি ইনস্ট্যান্ট স্টুডিওতে প্যাকেজিং শুরু হবে।
                     </p>
                   </div>
                 </label>
@@ -1123,7 +936,7 @@ export default function CheckoutPage() {
 
           {/* Right Summary Panel: Sticky Order Summary (5 Cols) */}
           <div className="lg:col-span-5 space-y-6 lg:sticky lg:top-28">
-            <div className="bg-ivory dark:bg-[#171411] border border-sand/80 dark:border-[#2C2620] rounded-sm p-4 sm:p-7 shadow-xl space-y-5">
+            <div className="bg-white/80 dark:bg-[#171411]/90 backdrop-blur-md border border-[#E8DFC8] dark:border-[#2C2620] rounded-xl p-5 sm:p-7 shadow-xl space-y-5">
               <h3 className="font-serif text-xl sm:text-2xl font-normal pb-3 border-b border-sand/60 dark:border-[#2C2620]">
                 Order Summary ({cart.reduce((tot, i) => tot + i.quantity, 0)})
               </h3>
@@ -1237,17 +1050,12 @@ export default function CheckoutPage() {
               <button
                 type="submit"
                 disabled={isSubmitting || cart.length === 0}
-                className="w-full py-4 bg-[#B87932] hover:bg-[#A36827] text-white text-xs uppercase tracking-wideDisplay font-bold rounded-full flex items-center justify-center gap-2 shadow-lg transition-all duration-200 disabled:opacity-50"
+                className="w-full py-4 bg-gradient-to-r from-[#C85A17] via-[#E87A30] to-[#D49542] hover:opacity-95 text-white text-xs uppercase tracking-wideDisplay font-bold rounded-full flex items-center justify-center gap-2 shadow-lg transition-all duration-200 disabled:opacity-50"
               >
                 {isSubmitting ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin text-white" />
-                    <span>কাস্টমার আইডি ও অর্ডার তৈরি হচ্ছে...</span>
-                  </>
-                ) : !user ? (
-                  <>
-                    <Lock className="w-4 h-4 text-white" />
-                    <span>কাস্টমার আইডি সহ অর্ডার সম্পন্ন করুন</span>
+                    <span>অর্ডার প্রক্রিয়াকরণ হচ্ছে...</span>
                   </>
                 ) : (
                   <>
