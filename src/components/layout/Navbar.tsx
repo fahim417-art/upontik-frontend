@@ -458,165 +458,166 @@ export function Navbar() {
           </div>
         </div>
 
-        {/* Mobile Navigation Drawer */}
-        <AnimatePresence>
-          {isMobileMenuOpen && (
-            <>
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="fixed inset-0 bg-charcoal/70 backdrop-blur-sm z-50 lg:hidden"
-              />
-              <motion.div
-                initial={{ x: "-100%" }}
-                animate={{ x: 0 }}
-                exit={{ x: "-100%" }}
-                transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                className="fixed inset-y-0 left-0 w-[85%] max-w-sm bg-[#1C1816] text-ivory z-50 lg:hidden p-6 flex flex-col justify-between overflow-y-auto"
-              >
-                <div>
-                  <div className="flex items-center justify-between pb-6 border-b border-sand/20 mb-6">
-                    <span className="font-serif text-2xl tracking-[0.18em] text-ivory">
-                      UPONTIK
+      </header>
+
+      {/* Mobile Navigation Drawer */}
+      <AnimatePresence>
+        {isMobileMenuOpen && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="fixed inset-0 bg-charcoal/70 backdrop-blur-sm z-50 lg:hidden"
+            />
+            <motion.div
+              initial={{ x: "-100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "-100%" }}
+              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+              className="fixed inset-y-0 left-0 w-[85%] max-w-sm bg-[#1C1816] text-ivory z-50 lg:hidden p-6 flex flex-col justify-between overflow-y-auto"
+            >
+              <div>
+                <div className="flex items-center justify-between pb-6 border-b border-sand/20 mb-6">
+                  <span className="font-serif text-2xl tracking-[0.18em] text-ivory">
+                    UPONTIK
+                  </span>
+                  <button
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="p-1.5 text-sand hover:text-ivory"
+                    aria-label="Close navigation"
+                  >
+                    <X className="w-6 h-6" />
+                  </button>
+                </div>
+
+                <nav className="space-y-3.5 text-sm font-sans">
+                  {/* Quick Search Bar in Mobile Menu */}
+                  <button
+                    onClick={() => {
+                      setIsMobileMenuOpen(false);
+                      setIsSearchOpen(true);
+                    }}
+                    className="w-full flex items-center justify-between px-3.5 py-2.5 bg-[#28221E] border border-sand/20 rounded text-xs text-sand/80 hover:text-mustard transition-colors text-left"
+                  >
+                    <span className="flex items-center gap-2">
+                      <Search className="w-3.5 h-3.5 text-mustard" />
+                      <span>Search collection...</span>
                     </span>
-                    <button
-                      onClick={() => setIsMobileMenuOpen(false)}
-                      className="p-1.5 text-sand hover:text-ivory"
-                      aria-label="Close navigation"
-                    >
-                      <X className="w-6 h-6" />
-                    </button>
+                    <span className="text-[10px] uppercase font-mono text-sand/50">Explore</span>
+                  </button>
+
+                  <Link
+                    href="/"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="block py-2 text-ivory hover:text-mustard font-medium border-b border-sand/10"
+                  >
+                    Home
+                  </Link>
+                  <Link
+                    href="/shop"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="block py-2 text-ivory hover:text-mustard font-medium border-b border-sand/10"
+                  >
+                    Shop All Bags
+                  </Link>
+
+                  {/* 5 Categories Links */}
+                  <div className="pl-3 py-1 space-y-2 border-l border-mustard/40 my-2">
+                    <span className="text-[10px] uppercase tracking-wider text-sand/60 font-mono">
+                      Categories
+                    </span>
+                    {DEFAULT_MEGA_CATEGORIES.map((cat) => (
+                      <Link
+                        key={cat.slug}
+                        href={`/category/${cat.slug}`}
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className="block text-xs text-ivory/80 hover:text-mustard py-1"
+                      >
+                        {cat.name}
+                      </Link>
+                    ))}
                   </div>
 
-                  <nav className="space-y-3.5 text-sm font-sans">
-                    {/* Quick Search Bar in Mobile Menu */}
-                    <button
-                      onClick={() => {
-                        setIsMobileMenuOpen(false);
-                        setIsSearchOpen(true);
-                      }}
-                      className="w-full flex items-center justify-between px-3.5 py-2.5 bg-[#28221E] border border-sand/20 rounded text-xs text-sand/80 hover:text-mustard transition-colors text-left"
-                    >
-                      <span className="flex items-center gap-2">
-                        <Search className="w-3.5 h-3.5 text-mustard" />
-                        <span>Search collection...</span>
+                  <Link
+                    href="/account/wishlist"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="flex items-center justify-between py-2 text-ivory hover:text-mustard font-medium border-b border-sand/10"
+                  >
+                    <span className="flex items-center gap-2">
+                      <Heart className="w-4 h-4 text-mustard" />
+                      <span>Saved Pieces (Wishlist)</span>
+                    </span>
+                    {wishlistCount > 0 && (
+                      <span className="px-2 py-0.5 rounded-full bg-mustard text-charcoal text-[10px] font-bold">
+                        {wishlistCount}
                       </span>
-                      <span className="text-[10px] uppercase font-mono text-sand/50">Explore</span>
-                    </button>
+                    )}
+                  </Link>
 
-                    <Link
-                      href="/"
-                      onClick={() => setIsMobileMenuOpen(false)}
-                      className="block py-2 text-ivory hover:text-mustard font-medium border-b border-sand/10"
-                    >
-                      Home
-                    </Link>
-                    <Link
-                      href="/shop"
-                      onClick={() => setIsMobileMenuOpen(false)}
-                      className="block py-2 text-ivory hover:text-mustard font-medium border-b border-sand/10"
-                    >
-                      Shop All Bags
-                    </Link>
-
-                    {/* 5 Categories Links */}
-                    <div className="pl-3 py-1 space-y-2 border-l border-mustard/40 my-2">
-                      <span className="text-[10px] uppercase tracking-wider text-sand/60 font-mono">
-                        Categories
+                  <Link
+                    href="/cart"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="flex items-center justify-between py-2 text-ivory hover:text-mustard font-medium border-b border-sand/10"
+                  >
+                    <span className="flex items-center gap-2">
+                      <ShoppingBag className="w-4 h-4 text-mustard" />
+                      <span>Shopping Bag</span>
+                    </span>
+                    {cartCount > 0 && (
+                      <span className="px-2 py-0.5 rounded-full bg-mustard text-charcoal text-[10px] font-bold">
+                        {cartCount}
                       </span>
-                      {DEFAULT_MEGA_CATEGORIES.map((cat) => (
-                        <Link
-                          key={cat.slug}
-                          href={`/category/${cat.slug}`}
-                          onClick={() => setIsMobileMenuOpen(false)}
-                          className="block text-xs text-ivory/80 hover:text-mustard py-1"
-                        >
-                          {cat.name}
-                        </Link>
-                      ))}
-                    </div>
+                    )}
+                  </Link>
 
-                    <Link
-                      href="/account/wishlist"
-                      onClick={() => setIsMobileMenuOpen(false)}
-                      className="flex items-center justify-between py-2 text-ivory hover:text-mustard font-medium border-b border-sand/10"
-                    >
-                      <span className="flex items-center gap-2">
-                        <Heart className="w-4 h-4 text-mustard" />
-                        <span>Saved Pieces (Wishlist)</span>
-                      </span>
-                      {wishlistCount > 0 && (
-                        <span className="px-2 py-0.5 rounded-full bg-mustard text-charcoal text-[10px] font-bold">
-                          {wishlistCount}
-                        </span>
-                      )}
-                    </Link>
+                  <Link
+                    href="/story"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="block py-2 text-ivory hover:text-mustard font-medium border-b border-sand/10"
+                  >
+                    Our Story
+                  </Link>
+                  <Link
+                    href="/contact"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="block py-2 text-ivory hover:text-mustard font-medium border-b border-sand/10"
+                  >
+                    Contact
+                  </Link>
+                  {/* Mobile Day/Night Mode Switch */}
+                  <button
+                    onClick={toggleTheme}
+                    className="w-full flex items-center justify-between py-2.5 text-ivory/90 hover:text-mustard font-medium border-b border-sand/10 text-xs uppercase tracking-editorial"
+                  >
+                    <span>Theme Mode: {theme === "dark" ? "Night (রাত)" : "Day (দিন)"}</span>
+                    {theme === "dark" ? (
+                      <Sun className="w-4 h-4 text-[#E5A855]" />
+                    ) : (
+                      <Moon className="w-4 h-4 text-mustard" />
+                    )}
+                  </button>
 
-                    <Link
-                      href="/cart"
-                      onClick={() => setIsMobileMenuOpen(false)}
-                      className="flex items-center justify-between py-2 text-ivory hover:text-mustard font-medium border-b border-sand/10"
-                    >
-                      <span className="flex items-center gap-2">
-                        <ShoppingBag className="w-4 h-4 text-mustard" />
-                        <span>Shopping Bag</span>
-                      </span>
-                      {cartCount > 0 && (
-                        <span className="px-2 py-0.5 rounded-full bg-mustard text-charcoal text-[10px] font-bold">
-                          {cartCount}
-                        </span>
-                      )}
-                    </Link>
+                  <Link
+                    href={user ? (user.role === "admin" ? "/admin" : "/account") : "/auth/login"}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="block py-2 text-mustard hover:text-mustard-light font-medium"
+                  >
+                    {user ? (user.role === "admin" ? "Admin Console" : "Patron Account") : "Sign In to Atelier"}
+                  </Link>
+                </nav>
+              </div>
 
-                    <Link
-                      href="/story"
-                      onClick={() => setIsMobileMenuOpen(false)}
-                      className="block py-2 text-ivory hover:text-mustard font-medium border-b border-sand/10"
-                    >
-                      Our Story
-                    </Link>
-                    <Link
-                      href="/contact"
-                      onClick={() => setIsMobileMenuOpen(false)}
-                      className="block py-2 text-ivory hover:text-mustard font-medium border-b border-sand/10"
-                    >
-                      Contact
-                    </Link>
-                    {/* Mobile Day/Night Mode Switch */}
-                    <button
-                      onClick={toggleTheme}
-                      className="w-full flex items-center justify-between py-2.5 text-ivory/90 hover:text-mustard font-medium border-b border-sand/10 text-xs uppercase tracking-editorial"
-                    >
-                      <span>Theme Mode: {theme === "dark" ? "Night (রাত)" : "Day (দিন)"}</span>
-                      {theme === "dark" ? (
-                        <Sun className="w-4 h-4 text-[#E5A855]" />
-                      ) : (
-                        <Moon className="w-4 h-4 text-mustard" />
-                      )}
-                    </button>
-
-                    <Link
-                      href={user ? (user.role === "admin" ? "/admin" : "/account") : "/auth/login"}
-                      onClick={() => setIsMobileMenuOpen(false)}
-                      className="block py-2 text-mustard hover:text-mustard-light font-medium"
-                    >
-                      {user ? (user.role === "admin" ? "Admin Console" : "Patron Account") : "Sign In to Atelier"}
-                    </Link>
-                  </nav>
-                </div>
-
-                <div className="pt-6 border-t border-sand/20 text-xs text-sand/60">
-                  <p className="font-serif text-ivory text-sm">UPONTIK Studio Atelier</p>
-                  <p className="mt-1">Handcrafted Bags & Textile Accessories</p>
-                  <p className="mt-1 text-mustard">care@upontik.com</p>
-                </div>
-              </motion.div>
-            </>
-          )}
-        </AnimatePresence>
-      </header>
+              <div className="pt-6 border-t border-sand/20 text-xs text-sand/60">
+                <p className="font-serif text-ivory text-sm">UPONTIK Studio Atelier</p>
+                <p className="mt-1">Handcrafted Bags & Textile Accessories</p>
+                <p className="mt-1 text-mustard">care@upontik.com</p>
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
 
       {/* Global Interactive Modals */}
       <SearchModal />
