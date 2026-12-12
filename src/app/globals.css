@@ -147,3 +147,21 @@ body {
   background-image: radial-gradient(rgba(212, 149, 66, 0.08) 1px, transparent 1px);
   background-size: 24px 24px;
 }
+
+/* Hide scrollbar on mobile and small devices */
+@media (max-width: 767px) {
+  html,
+  body,
+  * {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar,
+  *::-webkit-scrollbar {
+    display: none;
+    width: 0 !important;
+    height: 0 !important;
+  }
+}
